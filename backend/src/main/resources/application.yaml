@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: volunteerhub
+  jpa:
+    hibernate:
+      ddl-auto: validate
