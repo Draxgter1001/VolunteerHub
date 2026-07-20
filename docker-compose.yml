@@ -1,0 +1,36 @@
+# =============================================================================
+# Local development infrastructure.
+# The Spring Boot app itself runs on your machine (mvnw spring-boot:run) for
+# fast feedback; only its dependencies run in containers. A separate
+# docker-compose.prod.yml will later containerize the whole stack.
+# =============================================================================
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: volunteerhub-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-volunteerhub}
+      POSTGRES_USER: ${DB_USER:-volunteerhub}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-localdev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-volunteerhub} -d ${DB_NAME:-volunteerhub}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Fake SMTP server: catches every email the app sends and shows it in a
+  # web UI at http://localhost:8025. Nothing ever leaves your machine.
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: volunteerhub-mail
+    ports:
+      - "1025:1025"   # SMTP (the app sends here)
+      - "8025:8025"   # Web UI (you read here)
+
+volumes:
+  pgdata:

@@ -1,6 +1,61 @@
+# =============================================================================
+# backend/src/main/resources/application.yml
+#
+# Every secret and environment-specific value comes from environment
+# variables, with safe local-dev defaults after the colon. The same jar runs
+# unchanged in dev, CI, and production — only the environment differs.
+# =============================================================================
+
 spring:
   application:
     name: volunteerhub
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/volunteerhub}
+    username: ${DB_USER:volunteerhub}
+    password: ${DB_PASSWORD:localdev}
+    hikari:
+      maximum-pool-size: 10
+
   jpa:
+    # Hibernate VERIFIES the schema matches the entities, and never touches it.
+    # Flyway owns the schema. If these two disagree, the app refuses to start —
+    # which is exactly what we want: fail loudly at boot, not weirdly at 3am.
     hibernate:
       ddl-auto: validate
+    open-in-view: false        # no lazy-loading from controllers; keeps tx boundaries honest
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC       # belt-and-braces: JDBC layer speaks UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}                        # no default — boot fails without it, on purpose
+    access-ttl-minutes: ${JWT_ACCESS_TTL_MINUTES:15}
+    refresh-ttl-days: ${JWT_REFRESH_TTL_DAYS:14}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true          # /actuator/health/liveness + /readiness for containers
+
+logging:
+  level:
+    org.flywaydb: INFO
+    org.springframework.security: INFO
