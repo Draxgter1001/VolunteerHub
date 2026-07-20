@@ -1,5 +1,8 @@
 package com.taf.volunteerhub.shift;
 
-public class SignupStatus {
-    
+public enum SignupStatus {
+    CONFIRMED,
+    CANCELLED,
+    ATTENDED,
+    NO_SHOW
 }

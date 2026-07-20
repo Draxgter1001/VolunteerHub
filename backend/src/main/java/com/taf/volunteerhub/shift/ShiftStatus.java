@@ -1,5 +1,8 @@
 package com.taf.volunteerhub.shift;
 
-public class ShiftStatus {
-    
+public enum ShiftStatus {
+    DRAFT,
+    PUBLISHED,
+    CANCELLED,
+    COMPLETED
 }
