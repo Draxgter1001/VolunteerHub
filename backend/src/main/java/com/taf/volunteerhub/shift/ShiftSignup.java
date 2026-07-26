@@ -1,6 +1,10 @@
 package com.taf.volunteerhub.shift;
 
+import java.time.Instant;
+import java.util.UUID;
+
 import com.taf.volunteerhub.user.User;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -12,9 +16,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
-import java.time.Instant;
-import java.util.UUID;
 
 @Entity
 @Table(name = "shift_signups")
